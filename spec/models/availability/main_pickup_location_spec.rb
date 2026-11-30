@@ -120,4 +120,43 @@ describe Availability::Main do
       expect(available_on(mon_after + 1.day)).to eq 3
     end
   end
+
+  context 'with a maintenance_period' do
+    before :example do
+      @model.update!(maintenance_period: 2)
+    end
+
+    def reserve(pickup_location: nil)
+      FactoryBot.create(:item_line,
+                        inventory_pool: @inventory_pool,
+                        user: @user,
+                        model: @model,
+                        status: :approved,
+                        start_date: mon,
+                        end_date: fri,
+                        pickup_location:)
+    end
+
+    it 'counts orders-processing days, skipping the weekend' do
+      reserve
+      expect(available_on(mon_after + 1.day)).to eq 2
+      expect(available_on(mon_after + 2.days)).to eq 3
+    end
+
+    it 'counts a closed holiday with orders processing' do
+      @inventory_pool.holidays.create!(name: 'Holiday', start_date: mon_after,
+                                       end_date: mon_after, orders_processing: true)
+      reserve
+      expect(available_on(mon_after + 1.day)).to eq 2
+      expect(available_on(mon_after + 2.days)).to eq 3
+    end
+
+    it 'adds the after drop-off transfer buffer on top with a pickup_location' do
+      reserve(pickup_location: FactoryBot.create(:pickup_location,
+                                                 inventory_pool: @inventory_pool))
+      # 2 maintenance days (Mon, Tue) + 2 buffer days (Wed, Thu)
+      expect(available_on(mon_after + 3.days)).to eq 2
+      expect(available_on(mon_after + 4.days)).to eq 3
+    end
+  end
 end

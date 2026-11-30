@@ -116,8 +116,8 @@ module Availability
         # If overdue, extend end_date to today.
         #
         # Given a reservation is running until the 24th and
-        # the maintenance period is 1 (working!) day and
-        # there are no holidays and the pool is open 7 days a week
+        # the maintenance period is 1 orders-processing day and
+        # there are no holidays and the pool processes orders 7 days a week
         # (which is not the case normally, but just to make it simpler):
         #
         # - If today is the 15th,
@@ -133,6 +133,9 @@ module Availability
         #   (29th is used for maintenance)
         #
         # The replacement_interval is 1 month.
+        #
+        # With a pickup location, the transfer buffer after drop-off is
+        # added on top of the maintenance period.
 
         unavailable_until = \
           [
@@ -141,15 +144,16 @@ module Availability
           ].max
 
         unavailable_until = \
-          if reservation.pickup_location_id
+          @model.being_maintained_until(@inventory_pool, unavailable_until)
+
+        if reservation.pickup_location_id
+          unavailable_until = \
             @inventory_pool.step_orders_processing_days(
               unavailable_until,
               @inventory_pool.transfer_buffer_after_drop_off,
               step: :+
             )
-          else
-            @model.being_maintained_until(@inventory_pool, unavailable_until)
-          end
+        end
 
         ###################### GROUP ALLOCATIONS ##################################
         inner_changes = \

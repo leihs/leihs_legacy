@@ -9,11 +9,7 @@ module Availability
     end
 
     def being_maintained_until(pool, date = Time.zone.today)
-      maintenance_period.to_i.times do
-        date = pool.next_open_date(date + 1.day)
-      end
-
-      date
+      pool.step_orders_processing_days(date, maintenance_period)
     end
 
   end

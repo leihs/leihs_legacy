@@ -53,6 +53,13 @@ class Workday < ApplicationRecord
     end
   end
 
+  def any_orders_processing_day?
+    [monday_orders_processing, tuesday_orders_processing,
+     wednesday_orders_processing, thursday_orders_processing,
+     friday_orders_processing, saturday_orders_processing,
+     sunday_orders_processing].any?
+  end
+
   def previous_open_date(date = Time.zone.today)
     unless closed_days.size == 7
       until open_on?(date -= 1.day); end

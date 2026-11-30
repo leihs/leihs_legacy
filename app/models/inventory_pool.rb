@@ -234,8 +234,11 @@ class InventoryPool < ApplicationRecord
   # Steps from date via +step+ (:+ or :-) one calendar day at a time until n
   # orders-processing days have been stepped onto, returning the resulting
   # date. Only days stepped onto count, so date itself is never counted;
-  # non-processing days are skipped over without counting. n <= 0 is a no-op.
+  # non-processing days are skipped over without counting. n <= 0, or a pool
+  # without any orders-processing weekday, is a no-op.
   def step_orders_processing_days(date, n, step: :+)
+    return date unless workday.any_orders_processing_day?
+
     remaining = n.to_i
     while remaining > 0
       date = date.public_send(step, 1.day)
