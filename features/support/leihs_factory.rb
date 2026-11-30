@@ -253,9 +253,6 @@ module LeihsFactory
   #
   def self.create_default_authentication_systems
     LeihsFactory.create_default_authentication_system
-    LeihsFactory.create_authentication_system! name: 'LDAP Authentication',
-                                          class_name: 'LdapAuthentication'
-
     LeihsFactory.create_authentication_system! name: 'ZHDK Authentication',
                                           class_name: 'Zhdk'
   end

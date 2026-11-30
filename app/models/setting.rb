@@ -1,8 +1,7 @@
 class Setting < ApplicationRecord
 
   SERVICE_RESTART_ATTRIBUTES =
-    [:ldap_config,
-     :local_currency_string,
+    [:local_currency_string,
      :time_zone,
      *attribute_names.select { |attr| attr.start_with?('smtp') }].freeze
 
