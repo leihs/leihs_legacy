@@ -200,13 +200,19 @@ class Order < ApplicationRecord
   #################################################################################
 
   def reject(comment, _current_user)
-    if update(state: :rejected, reject_reason: comment) and
-        reservations.all? { |line| line.update(status: :rejected) }
-      Mailer.order_rejected(self, comment)
-      true
-    else
-      false
+    rejected = false
+    transaction do
+      rejected = update(state: :rejected, reject_reason: comment) &&
+        reservations.all? do |line|
+          next true if line.update(status: :rejected)
+
+          errors.merge!(line.errors)
+          false
+        end
+      raise ActiveRecord::Rollback unless rejected
     end
+    Mailer.order_rejected(self, comment) if rejected
+    rejected
   end
 
   #################################################################################

@@ -100,6 +100,8 @@ class Reservation < ApplicationRecord
       # we skip delegation validation on end_date extension
     elsif returned_date
       # we skip delegation validation on returning (or returned) reservations
+    elsif status == :rejected
+      # we skip delegation validation on rejecting (delegated user may be gone)
     else
       if user.delegation?
         unless user.delegated_users.include?(delegated_user)
