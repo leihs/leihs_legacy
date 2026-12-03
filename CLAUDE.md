@@ -11,7 +11,7 @@ leihs legacy is a Rails 7.2 application for equipment lending management. It use
 ### Testing
 - `bin/rspec` - Run RSpec tests (ALWAYS use `bin/rspec`, never `rspec`)
 - `bin/cucumber` - Run Cucumber tests (ALWAYS use `bin/cucumber`, never `cucumber`)
-- Before running tests, ALWAYS restart backend with `~/.claude/scripts/reload-backend-test.sh`
+- `bin/create-scenario-tasks.rb` - Regenerate `cider-ci/tasks/*.yml` (run from repo root). ALWAYS run after any change to `features/**/*.feature` or `spec/features/**/*.feature` (new/removed/renamed scenarios or shifted lines); commit the yml together with the feature change
 
 ### Development Server
 - `./bin/rails server` - Start Rails server

@@ -23,14 +23,14 @@
       </div>
     </div>
     {{if ~field.id == 'inventory_code' && ~itemData && !~itemData.created_at}}
-    <div class='row text-align-right' id='switch'>
-      <button class='button small green' data-inventory_code='{{>~itemData.inventory_code}}'>
+    <div class='row text-align-right' id='switch' data-for_package='{{if ~forPackage}}true{{else}}false{{/if}}'>
+      <button class='button small green' data-proposal='next_code'>
         {{jed 'last used +1'/}}
       </button>
-      <button class='button small white' data-inventory_code='{{>~itemData.lowest_proposed_inventory_code}}'>
+      <button class='button small white' data-proposal='lowest_code'>
         {{jed 'fill up gaps'/}}
       </button>
-      <button class='button small white' data-inventory_code='{{>~itemData.highest_proposed_inventory_code}}'>
+      <button class='button small white' data-proposal='highest_code'>
         {{jed 'assign highest available'/}}
       </button>
     </div>
@@ -51,10 +51,17 @@
     $(document).ready(function() {
       if (!window.defined_once) {
         $('[data-toggle="tooltip"]').tooltip();
-        $('body').on('click', '#switch button[data-inventory_code]', function() {
-          $('input[name="item[inventory_code]"]').val($(this).data('inventory_code'));
-          $('#switch button[data-inventory_code]').removeClass('green').addClass('white');
-          $(this).removeClass('white').addClass('green');
+        $('body').on('click', '#switch button[data-proposal]', function() {
+          var button = $(this);
+          $.ajax({
+            url: '/manage/' + App.InventoryPool.current.id + '/items/proposed_inventory_codes',
+            data: { for_package: button.closest('#switch').data('for_package') },
+            dataType: 'json'
+          }).done(function(codes) {
+            $('input[name="item[inventory_code]"]').val(codes[button.data('proposal')]);
+            $('#switch button[data-proposal]').removeClass('green').addClass('white');
+            button.removeClass('white').addClass('green');
+          });
           return false;
         });
         return window.defined_once = true;

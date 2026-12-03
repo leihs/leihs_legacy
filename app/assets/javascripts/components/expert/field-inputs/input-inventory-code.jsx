@@ -1,6 +1,6 @@
 ;(() => {
   // NOTE: only for linter and clarity:
-  /* global _jed, React, PropTypes, RenderFieldLabel, InputText */
+  /* global _jed, React, PropTypes, RenderFieldLabel, InputText, $ */
 
   window.InputInventoryCode = window.createReactClass({
     propTypes: {},
@@ -16,31 +16,40 @@
       }
     },
 
+    _setCode(selected, codeKey) {
+      this.setState({ selected: selected })
+      const props = this.props.inventoryCodeProps
+      const apply = (code) => {
+        var value = window.lodash.cloneDeep(this.props.selectedValue.value)
+        value.text = code
+        this.props.onChange(value)
+      }
+      if (!props.proposed_codes_path) {
+        apply(props[codeKey])
+        return
+      }
+      $.ajax({
+        url: props.proposed_codes_path,
+        data: { for_package: props.for_package },
+        dataType: 'json'
+      })
+        .done((codes) => apply(codes[codeKey]))
+        .fail(() => apply(props[codeKey]))
+    },
+
     _plusOne(event) {
       event.preventDefault()
-      this.setState({ selected: 'plusOne' })
-      var l = window.lodash
-      var value = l.cloneDeep(this.props.selectedValue.value)
-      value.text = this.props.inventoryCodeProps.next_code
-      this.props.onChange(value)
+      this._setCode('plusOne', 'next_code')
     },
 
     _fillGap(event) {
       event.preventDefault()
-      this.setState({ selected: 'fillGap' })
-      var l = window.lodash
-      var value = l.cloneDeep(this.props.selectedValue.value)
-      value.text = this.props.inventoryCodeProps.lowest_code
-      this.props.onChange(value)
+      this._setCode('fillGap', 'lowest_code')
     },
 
     _maximum(event) {
       event.preventDefault()
-      this.setState({ selected: 'maximum' })
-      var l = window.lodash
-      var value = l.cloneDeep(this.props.selectedValue.value)
-      value.text = this.props.inventoryCodeProps.highest_code
-      this.props.onChange(value)
+      this._setCode('maximum', 'highest_code')
     },
 
     _renderPlusOne() {

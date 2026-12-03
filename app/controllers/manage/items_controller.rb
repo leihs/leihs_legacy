@@ -244,9 +244,8 @@ class Manage::ItemsController < Manage::ApplicationController
     set_copy_defaults(@item)
 
     @props = {
-      next_code: Item.proposed_inventory_code(current_inventory_pool),
-      lowest_code: Item.proposed_inventory_code(current_inventory_pool, :lowest),
-      highest_code: Item.proposed_inventory_code(current_inventory_pool, :highest),
+      **proposed_codes,
+      proposed_codes_path: manage_proposed_inventory_codes_path,
       inventory_pool: current_inventory_pool,
       is_inventory_relevant: (super_user? ? true : false),
       save_path: manage_create_item_path,
@@ -287,16 +286,14 @@ class Manage::ItemsController < Manage::ApplicationController
     head :ok
   end
 
-  def new
-    next_code = Item.proposed_inventory_code(current_inventory_pool)
-    if params[:forPackage] == 'true'
-      next_code = 'P-' + next_code
-    end
+  def proposed_inventory_codes
+    render json: proposed_codes(for_package: params[:for_package] == 'true')
+  end
 
+  def new
     @props = {
-      next_code: next_code,
-      lowest_code: Item.proposed_inventory_code(current_inventory_pool, :lowest),
-      highest_code: Item.proposed_inventory_code(current_inventory_pool, :highest),
+      **proposed_codes(for_package: params[:forPackage] == 'true'),
+      proposed_codes_path: manage_proposed_inventory_codes_path,
       code_prefix: Item.prefix_for_inventory_code(current_inventory_pool),
       inventory_pool: current_inventory_pool,
       is_inventory_relevant: (super_user? ? true : false),
@@ -382,6 +379,14 @@ class Manage::ItemsController < Manage::ApplicationController
   end
 
   private
+
+  def proposed_codes(for_package: false)
+    prefix = for_package ? 'P-' : ''
+    { next_code: :last, lowest_code: :lowest, highest_code: :highest }
+      .transform_values do |type|
+        prefix + Item.proposed_inventory_code(current_inventory_pool, type)
+      end
+  end
 
   def fetch_item_by_id
     @item = Item.find params[:id]

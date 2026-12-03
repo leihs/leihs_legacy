@@ -179,6 +179,7 @@ Rails.application.routes.draw do
       get    'items/new',                      to: "items#new",                     as: "new_item"
       post   'items/store_attachment_react',   to: "items#store_attachment_react",  as: "item_store_attachment_react"
       get    'items/current_locations',        to: "items#current_locations"
+      get    'items/proposed_inventory_codes', to: "items#proposed_inventory_codes", as: "proposed_inventory_codes"
       get    'items/:id',                      to: "items#show"
       put    'items/:id',                      to: "items#update",                  as: "update_item"
       get    'items/:id/edit',                 to: "items#edit",                    as: "edit_item"

@@ -429,7 +429,9 @@
         var inventoryCodeProps = {
           next_code: createItemProps.next_code,
           lowest_code: createItemProps.lowest_code,
-          highest_code: createItemProps.highest_code
+          highest_code: createItemProps.highest_code,
+          proposed_codes_path: createItemProps.proposed_codes_path,
+          for_package: !!createItemProps.for_package
         }
 
         return CreateItemFieldSwitch.renderField(
