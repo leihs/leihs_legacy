@@ -130,6 +130,6 @@ end
 
 - **NEVER commit automatically** - always ask first
 - When working on assets, may need to run precompile script for CI
-- Database is PostgreSQL (default port 5415)
+- Database is PostgreSQL (default port 5418)
 - Firefox + geckodriver managed via asdf for Cucumber tests
 - Main branch is `master` (not `main`)

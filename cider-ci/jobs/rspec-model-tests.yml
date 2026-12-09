@@ -33,7 +33,7 @@ jobs:
               #!/usr/bin/env bash
               set -euo pipefail
               unset PGPORT unset PGUSER
-              export PGUSER="${PG15USER}"; export PGPORT="${PG15PORT}"
+              export PGUSER="${PG18USER}"; export PGPORT="${PG18PORT}"
               bundle exec rspec $CIDER_CI_TASK_FILE
 
       include:
