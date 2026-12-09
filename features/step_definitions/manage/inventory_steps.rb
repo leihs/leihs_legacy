@@ -203,6 +203,10 @@ When /^the item is not in stock and another department is responsible for it$/ d
   @item = @current_inventory_pool.own_items.items.detect{|i| not i.inventory_pool_id.nil? and i.inventory_pool != @current_inventory_pool and not i.in_stock?}
   all("select[name='responsible_inventory_pool_id'] option").detect { |o| o.value == @item.inventory_pool.id }.select_option
   step 'I search for "%s"' % @item.inventory_code
+  # the list of the pool filter can still show the model; expanding it there
+  # is undone when the search result replaces the list
+  expect(page).to have_selector("#inventory .line[data-type='model']", count: 1)
+  expect(page).to have_selector("#inventory .line[data-type='model'][data-id='#{@item.model.id}']")
   step 'expand the corresponding model'
   @item_line, @item = fetch_item_line_and_item
 end
