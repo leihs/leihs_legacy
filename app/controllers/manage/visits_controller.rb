@@ -86,10 +86,11 @@ class Manage::VisitsController < Manage::ApplicationController
       .find(params[:visit_id])
 
     # TODO: dry with User.remind_and_suspend_all
-    grouped_reservations = visit.reservations.group_by do |vl|
-      { inventory_pool: vl.inventory_pool,
-        user_id: (vl.delegated_user_id || vl.user_id) }
-    end
+    grouped_reservations = \
+      visit.reservations.not_dropped_off_at_pickup_location.group_by do |vl|
+        { inventory_pool: vl.inventory_pool,
+          user_id: (vl.delegated_user_id || vl.user_id) }
+      end
     grouped_reservations.each_pair do |k, reservations|
       user = User.find(k[:user_id])
       user.remind(reservations, [visit.id])
