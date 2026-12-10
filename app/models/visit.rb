@@ -38,7 +38,23 @@ class Visit < ApplicationRecord
   end)
   scope :hand_over, -> { where(type: :hand_over).where(is_approved: true) }
   scope :take_back, -> { where(type: :take_back) }
-  scope :take_back_overdue, -> { take_back.where('date < ?', Time.zone.today) }
+  # Visits with at least one reservation not sent back to the main location
+  # by courier from an alternative pickup location.
+  scope :not_dropped_off_at_pickup_location, (lambda do
+    where(<<~SQL)
+      EXISTS (
+        SELECT true
+        FROM reservations
+        WHERE reservations.id = ANY (visits.reservation_ids)
+          AND reservations.sent_back_to_main_location_at IS NULL
+      )
+    SQL
+  end)
+  scope :take_back_overdue, (lambda do
+    take_back
+      .not_dropped_off_at_pickup_location
+      .where('date < ?', Time.zone.today)
+  end)
 
   scope :search, lambda { |query|
     sql = where(is_approved: true)

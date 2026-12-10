@@ -168,7 +168,10 @@ class Manage::UsersController < Manage::ApplicationController
     @count_future = \
       @grouped_lines.keys.count { |range| range[date_index] > Time.zone.today }
     @count_overdue = \
-      @grouped_lines.keys.count { |range| range[date_index] < Time.zone.today }
+      @grouped_lines.count do |range, reservations|
+        range[date_index] < Time.zone.today &&
+          reservations.any? { |r| r.sent_back_to_main_location_at.nil? }
+      end
     @grouped_lines_by_date = []
     @grouped_lines.each_pair do |range, reservations|
       @grouped_lines_by_date

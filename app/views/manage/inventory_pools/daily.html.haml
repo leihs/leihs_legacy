@@ -34,6 +34,7 @@
             total_hand_overs_count += @overdue_hand_overs_count if @overdue_hand_overs_count
             total_take_backs_count = @take_backs_count
             total_take_backs_count += @overdue_take_backs_count if @overdue_take_backs_count
+            total_take_backs_count += @sent_back_take_backs_count if @sent_back_take_backs_count
 
           - if total_hand_overs_count > 0
             %a.button.white{href: manage_inventory_pool_visits_path(current_inventory_pool, tab: "hand_over", status: "approved", start_date: (@date.today? ? nil : @date), end_date: @date)}

@@ -227,3 +227,29 @@ Feature: Pickup location lending UI
     And I open Edit Selection
     Then the edit reservation dialog shows a separate row for each pickup location
 
+
+  @manage_pickup_location_lending
+  Scenario: Overdue take-back line handed back to the courier shows no overdue problem
+    Given I am Pius
+    And the current pool has alternative pickup locations enabled
+    And a customer for my inventory pool exists
+    And two items owned by my inventory pool exist
+    And the customer has borrowed both items until two days ago with an alternative pickup location
+    And the first overdue reservation was handed back to the courier
+    When I open take back for the user
+    Then the take back line for the second item shows an overdue problem
+    And the take back line for the first item shows no overdue problem
+
+  @manage_pickup_location_lending
+  Scenario: Take backs list shows an overdue take back as overdue until all lines are handed back to the courier
+    Given I am Pius
+    And the current pool has alternative pickup locations enabled
+    And a customer for my inventory pool exists
+    And two items owned by my inventory pool exist
+    And the customer has borrowed both items until two days ago with an alternative pickup location
+    And the first overdue reservation was handed back to the courier
+    When I open the take backs list and search for the customer
+    Then the customer's take back is shown as overdue
+    When the second overdue reservation was handed back to the courier
+    And I open the take backs list and search for the customer
+    Then the customer's take back is listed but not shown as overdue

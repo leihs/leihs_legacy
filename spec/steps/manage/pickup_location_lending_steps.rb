@@ -48,13 +48,16 @@ module Manage
                                                name: 'Alt Desk')
       end
 
-      def create_open_contract_for_items(items, pickup_location: false)
+      def create_open_contract_for_items(items,
+                                         pickup_location: false,
+                                         start_date: Date.today,
+                                         end_date: Date.tomorrow)
         pool = @inventory_pool || @current_inventory_pool
         contract = FactoryBot.create(:open_contract,
                                      user: @customer,
                                      inventory_pool: pool,
-                                     start_date: Date.today,
-                                     end_date: Date.tomorrow,
+                                     start_date: start_date,
+                                     end_date: end_date,
                                      items: items)
         if pickup_location
           ensure_pickup_location
@@ -305,6 +308,58 @@ module Manage
         ensure_pickup_location
         reservation = contract.reservations.find { |r| r.item_id == @item_2.id }
         reservation.update!(pickup_location: @pickup_location)
+      end
+
+      step 'the customer has borrowed both items until two days ago ' \
+           'with an alternative pickup location' do
+        create_open_contract_for_items([@item, @item_2],
+                                       pickup_location: true,
+                                       start_date: Date.today - 5,
+                                       end_date: Date.today - 2)
+      end
+
+      step 'the :ordinal overdue reservation was handed back to the courier' do |ordinal|
+        item = ordinal == 'first' ? @item : @item_2
+        Reservation.signed
+          .find_by!(item_id: item.id, user_id: @customer.id)
+          .update_columns(sent_back_to_main_location_at: Time.current,
+                          sent_back_to_main_location_by_user_id: @current_user.id)
+      end
+
+      def take_back_line_for(item)
+        expect(page).to have_content('Availability loaded')
+        find('#lines .line', text: item.inventory_code)
+      end
+
+      step 'the take back line for the :ordinal item shows an overdue problem' do |ordinal|
+        line = take_back_line_for(ordinal == 'first' ? @item : @item_2)
+        expect(line).to have_selector('.line-info.red')
+        expect(line).to have_selector('[data-tooltip-data*="overdue"]')
+      end
+
+      step 'the take back line for the :ordinal item shows no overdue problem' do |ordinal|
+        line = take_back_line_for(ordinal == 'first' ? @item : @item_2)
+        expect(line).to have_no_selector('.line-info.red')
+        expect(line).to have_no_selector('[data-tooltip-data*="overdue"]')
+      end
+
+      step 'I open the take backs list and search for the customer' do
+        visit manage_inventory_pool_visits_path(@inventory_pool, tab: 'take_back')
+        fill_in 'list-search', with: @customer.lastname
+        @take_back_visit = Visit.take_back.find_by!(user_id: @customer.id,
+                                                    inventory_pool_id: @inventory_pool.id)
+      end
+
+      def take_back_visit_row
+        find("#visits [data-id='#{@take_back_visit.id}']")
+      end
+
+      step "the customer's take back is shown as overdue" do
+        expect(take_back_visit_row).to have_selector('.line-info.red')
+      end
+
+      step "the customer's take back is listed but not shown as overdue" do
+        expect(take_back_visit_row).to have_no_selector('.line-info.red')
       end
 
       step 'I select both take back lines' do

@@ -23,7 +23,14 @@ class VisitRow extends React.Component {
   }
 
   isOverdue() {
-    return moment().startOf('day').diff(moment(this.props.v.date).startOf('day'), 'days') >= 1
+    const { v } = this.props
+    const datePassed = moment().startOf('day').diff(moment(v.date).startOf('day'), 'days') >= 1
+    return (
+      datePassed &&
+      (v.type !== 'take_back' ||
+        !v.reservations ||
+        v.reservations.some((r) => !r.sent_back_to_main_location_at))
+    )
   }
 
   renderFromDate() {

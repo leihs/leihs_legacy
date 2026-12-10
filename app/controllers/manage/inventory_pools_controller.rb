@@ -32,8 +32,12 @@ class Manage::InventoryPoolsController < Manage::ApplicationController
         current_inventory_pool.orders.submitted.to_a.size
       @overdue_hand_overs_count = \
         current_inventory_pool.visits.hand_over.where('date < ?', @date).to_a.size
+      past_take_backs = \
+        current_inventory_pool.visits.take_back.where('date < ?', @date)
       @overdue_take_backs_count = \
-        current_inventory_pool.visits.take_back.where('date < ?', @date).to_a.size
+        past_take_backs.not_dropped_off_at_pickup_location.to_a.size
+      @sent_back_take_backs_count = \
+        past_take_backs.to_a.size - @overdue_take_backs_count
     else
       if params[:tab] == 'orders' or params[:tab] == 'last_visitors'
         params[:tab] = nil

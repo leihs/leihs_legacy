@@ -22,6 +22,10 @@ window.App.Modules.LineProblems =
       @quantity
     if @_isSoftOverbooked(avail, reservationsToExclude) then maxAvailableForUser - quantity else maxAvailableForUser
 
+  _sentBackToMainLocation: ->
+    lines = if @subreservations? then @subreservations else [@]
+    _.all lines, (line) -> !!line.sent_back_to_main_location_at
+
   getProblems: ->
     problems = []
 
@@ -42,9 +46,10 @@ window.App.Modules.LineProblems =
         Math.abs moment(@start_date).diff(moment().endOf("day"), "days")
       else
         Math.abs moment(@end_date).diff(moment().endOf("day"), "days")
-      problems.push
-        type: "overdue"
-        message: "#{_jed("Overdue")} #{_jed("since")} #{days} #{_jed(days, "day")}"
+      unless @status is "signed" and @_sentBackToMainLocation()
+        problems.push
+          type: "overdue"
+          message: "#{_jed("Overdue")} #{_jed("since")} #{days} #{_jed(days, "day")}"
 
     # AVAILABILITY
     else if maxAvailableForUser? and (maxAvailableForUser < quantity or softOverbooked)
