@@ -35,7 +35,8 @@
     "yarn": "^1.22.22"
   },
   "overrides": {
-    "tar": "^7.5.9",
+    "tar": "^8.1.8",
+    "websocket-driver": "^0.8.3",
     "minimatch": "^9.0.6",
     "node-forge": "^1.4.3",
     "braces": "^3.0.3",
