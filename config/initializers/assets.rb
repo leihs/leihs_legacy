@@ -1,8 +1,14 @@
 # Be sure to restart your server when you modify this file.
 
-if Rails.env.development?
-  puts "run `npm ci` to make sure `node_modules` are up to date..."
-  system('npm ci')
+# dev server only (no rake, console, …): reinstall node_modules if out of sync with package-lock.json
+if Rails.env.development? && defined?(Rails::Server)
+  hidden_lock = 'node_modules/.package-lock.json'
+  if File.exist?(hidden_lock) && File.mtime(hidden_lock) >= File.mtime('package-lock.json')
+    puts '=> node_modules in sync with package-lock.json, skipping `npm ci`'
+  else
+    puts '=> node_modules out of sync, running `npm ci --ignore-scripts`...'
+    system('npm ci --ignore-scripts', exception: true)
+  end
 end
 
 # Frontend libraries are installed with npm (see package.json) and served through
