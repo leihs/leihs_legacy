@@ -32,4 +32,16 @@ describe Mailer::User do
       end
     end
   end
+
+  describe '.email' do
+    it 'creates an email with the given addresses, subject and body' do
+      Mailer::User.email(@user, 'from@example.com', 'to@example.com', 'Hi', 'Body')
+
+      email = Email.find_by!(user_id: @user.id)
+      expect(email.from_address).to eq('from@example.com')
+      expect(email.to_address).to eq('to@example.com')
+      expect(email.subject).to eq('[leihs] Hi')
+      expect(email.body).to eq('Body')
+    end
+  end
 end

@@ -59,4 +59,12 @@ module Mailer::User
       visit_ids.each { |visit_id| EmailVisit.create!(email: email, visit_id: visit_id) }
     end
   end
+
+  def email(user, from, to, subject, body)
+    Email.create!(user_id: user.id,
+                  to_address: to,
+                  from_address: from,
+                  subject: "[leihs] #{subject}",
+                  body: body)
+  end
 end

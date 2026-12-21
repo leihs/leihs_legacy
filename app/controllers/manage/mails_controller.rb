@@ -32,11 +32,11 @@ class Manage::MailsController < Manage::ApplicationController
   end
 
   def create
-    Mailer.user_email(@user.id,
-                            params[:from],
-                            params[:to],
-                            params[:subject],
-                            params[:body])
+    Mailer.user_email(@user,
+                      params[:from],
+                      params[:to],
+                      params[:subject],
+                      params[:body])
     flash[:notice] = _('The mail was sent')
     redirect_to params[:source_path]
   end
