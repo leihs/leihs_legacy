@@ -20,7 +20,7 @@ module Mailer::Order
 
     Email.create!(user_id: order.target_user.id,
                   to_address: order.target_user.email,
-                  from_address: (order.inventory_pool.email || SmtpSetting.first.default_from_address),
+                  from_address: Mailer.from_address_for(order.inventory_pool),
                   subject: template.subject,
                   body: body,
                   template: name,
@@ -41,7 +41,7 @@ module Mailer::Order
 
     Email.create!(user_id: order.target_user.id,
                   to_address: order.target_user.email,
-                  from_address: (order.inventory_pool.email || SmtpSetting.first.default_from_address),
+                  from_address: Mailer.from_address_for(order.inventory_pool),
                   subject: template.subject,
                   body: body,
                   template: name,

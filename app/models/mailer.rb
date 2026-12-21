@@ -5,6 +5,10 @@ module Mailer
     SmtpSetting.first.enabled
   end
 
+  def self.from_address_for(inventory_pool)
+    inventory_pool.email.presence || SmtpSetting.first.default_from_address
+  end
+
   def self.order_approved(order, comment)
     if send_mail
       with_logging_send_mail_failure(order.target_user) do

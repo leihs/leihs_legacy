@@ -25,7 +25,7 @@ module Mailer::User
     user.email_addresses.each do |user_email|
       email = Email.create!(user_id: user.id,
                             to_address: user_email,
-                            from_address: (inventory_pool.email || SmtpSetting.first.default_from_address),
+                            from_address: Mailer.from_address_for(inventory_pool),
                             subject: template.subject,
                             body: body,
                             template: name,
@@ -51,7 +51,7 @@ module Mailer::User
     user.email_addresses.each do |user_email|
       email = Email.create!(user_id: user.id,
                             to_address: user_email,
-                            from_address: (inventory_pool.email || Setting.first.default_from_address),
+                            from_address: Mailer.from_address_for(inventory_pool),
                             subject: template.subject,
                             body: body,
                             template: name,
