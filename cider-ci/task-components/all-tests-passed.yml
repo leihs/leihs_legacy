@@ -10,6 +10,10 @@ rspec-model-tests:
   type: job
   job_key: rspec-model-tests
   states: [passed]
+rspec-other-tests:
+  type: job
+  job_key: rspec-other-tests
+  states: [passed]
 meta:
   type: job
   job_key: meta

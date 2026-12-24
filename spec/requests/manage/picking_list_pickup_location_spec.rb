@@ -21,7 +21,9 @@ describe 'Manage picking list pickup location column', type: :request do
 
   def header_labels
     doc = Nokogiri::HTML(response.body)
-    doc.css('.picking_list thead tr:last-child th').map { |th| th.text.strip }
+    doc.css('.picking_list thead tr:last-child > th, ' \
+            '.picking_list thead tr:last-child > td')
+      .map { |cell| cell.text.strip }
   end
 
   before :example do
