@@ -251,19 +251,18 @@ class Contract < ApplicationRecord
         WHEN contracts.state = 'closed' THEN contracts.created_at
         ELSE NULL
       END AS custom_created_at,
-      users.firstname,
+      (SELECT u.firstname FROM users u WHERE u.id = contracts.user_id) AS firstname,
       bool_and(reservations.delegated_user_id IS NULL) AS not_for_delegation
     SQL
       .group(<<-SQL)
         contracts.id,
         reservations.contract_id,
-        reservations.id,
-        users.firstname
+        reservations.id
       SQL
       .order('contracts.state DESC')
       .order('custom_created_at DESC')
       .order('not_for_delegation DESC')
-      .order('users.firstname ASC')
+      .order('firstname ASC')
   end
 
   #########################################################################
