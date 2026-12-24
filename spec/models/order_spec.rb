@@ -32,8 +32,9 @@ describe Order do
                                       order: order,
                                       inventory_pool: @inventory_pool)
       remove_member
+      manager = FactoryBot.create(:group_manager, inventory_pool: @inventory_pool)
 
-      expect(order.reload.reject('no longer member', nil)).to be true
+      expect(order.reload.reject('no longer member', manager)).to be true
       expect(order.reload.state).to eq 'rejected'
       expect(reservation.reload.status).to eq :rejected
     end

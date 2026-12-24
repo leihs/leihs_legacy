@@ -29,7 +29,7 @@ class Manage::OrdersController < Manage::ApplicationController
   end
 
   def edit
-    @order = Order.find(id_param)
+    @order = fetch_order
 
     if @order.state == 'submitted'
       @user = @order.user
@@ -57,7 +57,7 @@ class Manage::OrdersController < Manage::ApplicationController
   end
 
   def update
-    @order = Order.find(id_param)
+    @order = fetch_order
     begin
       @order.update!(purpose: purpose_param)
       render json: @order, status: 200
@@ -67,7 +67,7 @@ class Manage::OrdersController < Manage::ApplicationController
   end
 
   def swap_user
-    @order = Order.find(id_param)
+    @order = fetch_order
     Order.transaction(requires_new: true) do
       begin
         @order.reservations.each do |reservation|
@@ -99,7 +99,7 @@ class Manage::OrdersController < Manage::ApplicationController
   end
 
   def approve
-    @order = Order.find(id_param)
+    @order = fetch_order
 
     if @order.approve(params[:comment], true, current_user, force_param)
       respond_to do |format|
@@ -114,7 +114,7 @@ class Manage::OrdersController < Manage::ApplicationController
   end
 
   def reject
-    @order = Order.find(id_param)
+    @order = fetch_order
 
     if request.post? \
       and params[:comment] \
@@ -136,6 +136,10 @@ class Manage::OrdersController < Manage::ApplicationController
   end
 
   private
+
+  def fetch_order
+    current_inventory_pool.orders.find(id_param)
+  end
 
   def id_param
     params.require(:id)

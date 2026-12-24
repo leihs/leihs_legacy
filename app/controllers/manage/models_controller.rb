@@ -299,7 +299,7 @@ class Manage::ModelsController < Manage::ApplicationController
             "P-#{Item.proposed_inventory_code(current_inventory_pool)}"
           item.update data
           children['id'].each do |child_id|
-            child = Item.find(child_id)
+            child = fetch_pool_item(child_id)
             child.skip_serial_number_validation = true
             inherit_attributes_from_package!(item, child)
             item.children << child
@@ -307,7 +307,7 @@ class Manage::ModelsController < Manage::ApplicationController
           flash[:success] = "#{_('Model saved')} / #{_('Packages created')}"
         end
       else
-        item = Item.find_by_id(package['id'])
+        item = fetch_pool_item(package['id'])
         if package['_destroy'] == '1'
           if item.reservations.empty?
             item.destroy
@@ -323,7 +323,7 @@ class Manage::ModelsController < Manage::ApplicationController
           if children
             item.children = []
             children['id'].each do |child_id|
-              child = Item.find(child_id)
+              child = fetch_pool_item(child_id)
               child.skip_serial_number_validation = true
               inherit_attributes_from_package!(item, child)
               item.children << child
@@ -336,6 +336,14 @@ class Manage::ModelsController < Manage::ApplicationController
   end
 
   private
+
+  def fetch_pool_item(id)
+    item = Item.find(id)
+    unless current_inventory_pool.owner_or_responsible_for?(item)
+      raise ActiveRecord::RecordNotFound
+    end
+    item
+  end
 
   def inherit_attributes_from_package!(package, item)
     item.update!(room_id: package.room_id,
@@ -355,6 +363,7 @@ class Manage::ModelsController < Manage::ApplicationController
     model.properties.destroy_all
     # REMAINING DATA
     params[:model].delete(:type)
+    params[:model].delete(:items_attributes)
     handle_images!(model, params[:model])
     p = ActionController::Parameters.new(params[:model].to_h.map do |k, v|
       case k

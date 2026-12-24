@@ -2,7 +2,7 @@ class Manage::ContractsController < Manage::ApplicationController
 
   before_action do
     if params[:id]
-      @contract = Contract.find(params[:id])
+      @contract = fetch_contract
     end
     @user = current_inventory_pool.users.find(params[:user_id]) if params[:user_id]
   end
@@ -52,7 +52,6 @@ class Manage::ContractsController < Manage::ApplicationController
   end
 
   def show
-    @contract = Contract.find(params[:id])
     @user = @contract.user
     @delegated_user = @contract.delegated_user
     render 'documents/contract', layout: 'print'
@@ -123,6 +122,16 @@ class Manage::ContractsController < Manage::ApplicationController
   end
 
   private
+
+  # Contracts of the current pool, or containing items owned by it
+  def fetch_contract
+    contract = Contract.find(params[:id])
+    unless contract.inventory_pool_id == current_inventory_pool.id \
+        or contract.items.where(owner_id: current_inventory_pool.id).exists?
+      raise ActiveRecord::RecordNotFound
+    end
+    contract
+  end
 
   def line_ids_param
     params.require(:line_ids)

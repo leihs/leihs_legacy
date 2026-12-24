@@ -61,7 +61,7 @@ class Manage::ItemsController < Manage::ApplicationController
       item.save
 
       params[:child_items]&.each do |child_id|
-        child = Item.find(child_id)
+        child = fetch_pool_item(child_id)
         child.skip_serial_number_validation = true
         child.parent = item
         child.save!
@@ -103,7 +103,7 @@ class Manage::ItemsController < Manage::ApplicationController
   end
 
   def create_multiple_result
-    created_items = Item.find(params[:ids])
+    created_items = Array(params[:ids]).map { |id| fetch_pool_item(id) }
     created_items_json = created_items.map do |i| 
       i.as_json(JSON_SPEC).merge(
         barcode: barcode_for_item(i),
@@ -182,7 +182,7 @@ class Manage::ItemsController < Manage::ApplicationController
             @item.save!
             begin
               params[:child_items]&.each do |child_id|
-                child = Item.find(child_id)
+                child = fetch_pool_item(child_id)
                 child.parent = @item
                 child.skip_serial_number_validation = true
                 child.save!
@@ -389,11 +389,15 @@ class Manage::ItemsController < Manage::ApplicationController
   end
 
   def fetch_item_by_id
-    @item = Item.find params[:id]
-    unless current_inventory_pool.owner_or_responsible_for?(@item)
+    @item = fetch_pool_item(params[:id])
+  end
+
+  def fetch_pool_item(id)
+    item = Item.find(id)
+    unless current_inventory_pool.owner_or_responsible_for?(item)
       raise ActiveRecord::RecordNotFound
     end
-    return @item
+    item
   end
 
   def check_keys_in_hash_recursive(keys, hash)

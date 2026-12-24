@@ -199,7 +199,12 @@ class Order < ApplicationRecord
 
   #################################################################################
 
-  def reject(comment, _current_user)
+  def reject(comment, current_user)
+    unless current_user&.has_role?(:group_manager, inventory_pool)
+      errors.add(:base, _('You are not authorized to reject this order'))
+      return false
+    end
+
     rejected = false
     transaction do
       rejected = update(state: :rejected, reject_reason: comment) &&
