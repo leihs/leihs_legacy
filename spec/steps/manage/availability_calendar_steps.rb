@@ -73,9 +73,9 @@ module Manage
       end
 
       step 'the number on the left hand side shows :label' do |label|
+        expect(page).to have_css('#lines .order-line div:nth-child(3)',
+                                 exact_text: label)
         @order_line ||= find('#lines .order-line', text: @model.product)
-        numbers_col_txt = @order_line.find('div:nth-child(3)').text
-        expect(numbers_col_txt).to eq label
       end
 
       step 'the timeline shows :as assigned of :av available for the group' \
