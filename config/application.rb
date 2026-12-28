@@ -1,5 +1,6 @@
 require_relative "boot"
 require_relative("../lib/leihs/middleware/audit.rb")
+require_relative("../lib/leihs/middleware/instance_banner.rb")
 
 require "rails/all"
 
@@ -40,6 +41,7 @@ module Leihs
                                                           Date]
 
     config.middleware.insert_after Rack::TempfileReaper, Leihs::Middleware::Audit
+    config.middleware.insert_after Leihs::Middleware::Audit, Leihs::Middleware::InstanceBanner
   end
 end
 
