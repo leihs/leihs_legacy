@@ -45,7 +45,10 @@ class Manage::VisitsController < Manage::ApplicationController
             end
 
             v['emails'] = \
-              user.emails.where('created_at >= ?', v['date']).order(created_at: :desc)
+              user.emails
+              .reminders_of_pool(current_inventory_pool)
+              .where('created_at >= ?', v['date'])
+              .order(created_at: :desc)
           end
 
           render json: visits_json and return

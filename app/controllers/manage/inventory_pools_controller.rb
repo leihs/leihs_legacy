@@ -95,7 +95,11 @@ class Manage::InventoryPoolsController < Manage::ApplicationController
       .visits
       .find(params[:visit_id])
     @emails = \
-      user.emails.where('created_at >= ?', visit.date).limit(10)
+      user.emails
+      .reminders_of_pool(current_inventory_pool)
+      .where('created_at >= ?', visit.date)
+      .order(created_at: :desc)
+      .limit(10)
   end
 
   private
