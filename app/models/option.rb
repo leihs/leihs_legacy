@@ -53,8 +53,8 @@ class Option < ApplicationRecord
                                [:manufacturer, :product, :versin])
     end
     options = options.where(id: params[:ids]) if params[:ids]
-    if params[:sort] and params[:order]
-      options = options.order("#{params[:sort]} #{params[:order]}")
+    if (sorting = sort_order(params[:sort], params[:order]))
+      options = options.order(sorting)
     end
     options = options.default_paginate params unless params[:paginate] == 'false'
     options

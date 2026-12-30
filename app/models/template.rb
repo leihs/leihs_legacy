@@ -16,7 +16,7 @@ class Template < ModelGroup
       templates = templates.search(params[:search_term])
     end
     templates = \
-      templates.order("#{params[:sort] || 'name'} #{params[:order] || 'ASC'}")
+      templates.order(sort_order(params[:sort], params[:order]) || { name: :asc })
     templates = templates.default_paginate params
     templates
   end

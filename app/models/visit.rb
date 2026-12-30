@@ -79,7 +79,7 @@ class Visit < ApplicationRecord
               coalesce(models.version, '') ||
               coalesce(options.product, '') ||
               coalesce(options.version, '')
-            ) ILIKE '#{q}'
+            ) ILIKE #{connection.quote(q)}
           )
         SQL
         )

@@ -137,9 +137,16 @@ class Item < ApplicationRecord
     .where(Arel::Table.new(:full_text)[:text].matches_all(q))
   }
 
+  # the values of the parameter `type` of the filter, pluralized they are
+  # names of scopes
+  TYPE_FILTERS = %w[items licenses].freeze
+
   def self.filter(params, inventory_pool = nil)
     items = Item.distinct
-    items = items.send(params[:type].pluralize) unless params[:type].blank?
+    unless params[:type].blank?
+      type_scope = params[:type].to_s.pluralize
+      items = TYPE_FILTERS.include?(type_scope) ? items.public_send(type_scope) : items.none
+    end
 
     items = items.by_owner_or_responsible inventory_pool if inventory_pool
     items = items.where(owner_id: inventory_pool) if params[:owned]

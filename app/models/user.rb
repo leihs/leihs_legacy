@@ -142,6 +142,10 @@ class User < ApplicationRecord
     sql
   }
 
+  # the values of the parameter `role` of the filter, they are names of scopes
+  ROLE_FILTERS = \
+    (AccessRight::ROLES_HIERARCHY.map { |r| r.to_s.pluralize } + ['admins']).freeze
+
   def self.filter(params, inventory_pool = nil)
     if inventory_pool and params[:all].blank?
       users = if params[:suspended] == 'true'
@@ -152,7 +156,13 @@ class User < ApplicationRecord
       unless params[:delegation_id].blank?
         users = users.find(params[:delegation_id]).delegated_users
       end
-      users = users.send params[:role] unless params[:role].blank?
+      unless params[:role].blank?
+        users = if ROLE_FILTERS.include?(params[:role].to_s)
+                  users.public_send(params[:role].to_s)
+                else
+                  users.none
+                end
+      end
     else
       users = all
     end

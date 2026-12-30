@@ -61,6 +61,11 @@ class Entitlement < ApplicationRecord
   end
 
   def self.query(model_ids: nil, inventory_pool_id: nil)
+    # the ids become part of the text of the query: quoted lists of values
+    quoted_model_ids = \
+      Array(model_ids).map { |id| connection.quote(id.to_s) }.join(', ') if model_ids
+    quoted_pool_id = connection.quote(inventory_pool_id.to_s) if inventory_pool_id
+
     # NOTE: this query is duplicated in new leihs-borrow !!
     <<-SQL
       SELECT model_id,
@@ -71,8 +76,8 @@ class Entitlement < ApplicationRecord
       INNER JOIN entitlement_groups
         ON entitlements.entitlement_group_id = entitlement_groups.id
       WHERE TRUE
-     #{"AND model_id IN ('#{model_ids.join('\', \'')}') " if model_ids}
-     #{"AND entitlement_groups.inventory_pool_id = \'#{inventory_pool_id}\' " if inventory_pool_id}
+     #{"AND model_id IN (#{quoted_model_ids.presence || 'NULL'}) " if model_ids}
+     #{"AND entitlement_groups.inventory_pool_id = #{quoted_pool_id} " if inventory_pool_id}
 
       UNION
 
@@ -92,8 +97,8 @@ class Entitlement < ApplicationRecord
       FROM items AS i
       WHERE i.retired IS NULL AND i.is_borrowable = true
         AND i.parent_id IS NULL
-     #{"AND i.model_id IN ('#{model_ids.join('\', \'')}') " if model_ids}
-     #{"AND i.inventory_pool_id = \'#{inventory_pool_id}\' " if inventory_pool_id}
+     #{"AND i.model_id IN (#{quoted_model_ids.presence || 'NULL'}) " if model_ids}
+     #{"AND i.inventory_pool_id = #{quoted_pool_id} " if inventory_pool_id}
       GROUP BY i.inventory_pool_id, i.model_id
     SQL
   end

@@ -226,7 +226,7 @@ module ExpertComparators
 
       case field_id
       when 'model_id'
-        items.joins(:model).where("models.id = '#{selection_id}'")
+        items.joins(:model).where(models: { id: selection_id.to_s })
       else
         generic_equal_value(items, selection_id, field_config)
       end

@@ -1,4 +1,6 @@
 class Manage::CategoriesController < Manage::ApplicationController
+  INCLUDABLE_METHODS = %w[used?].freeze
+
   def index
     respond_to do |format|
       format.json do
@@ -8,7 +10,10 @@ class Manage::CategoriesController < Manage::ApplicationController
           cat.id = UUIDTools::UUID.parse('00000000-0000-0000-0000-000000000000')
           @categories << cat
         end
-        @include_information = params[:include].keys if params[:include]
+        # the keys are names of methods called on each category
+        if params[:include]
+          @include_information = params[:include].keys & INCLUDABLE_METHODS
+        end
       end
     end
   end

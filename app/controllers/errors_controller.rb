@@ -20,9 +20,14 @@ class ErrorsController < ActionController::Base
                 .to_s.titleize
 
     # get some details about the exception, with cleaned up backtrace paths:
-    details = [flash[:error],
-               exception.try(:message) || message, exception.try(:cause),
-               exception.try(:backtrace).try(:first, 5)]
+    details = if database_error?(exception)
+                # the message of the database is about the query and the data
+                [flash[:error], message]
+              else
+                [flash[:error],
+                 exception.try(:message) || message, exception.try(:cause),
+                 exception.try(:backtrace).try(:first, 5)]
+              end
     details = clean_up_trace(details.flatten.compact.uniq)
 
     get = { code: status, message: message, details: details }
@@ -33,6 +38,12 @@ class ErrorsController < ActionController::Base
   end
 
   private
+
+  def database_error?(exception)
+    [exception, exception.try(:cause)].compact.any? do |e|
+      e.is_a?(ActiveRecord::StatementInvalid) || e.is_a?(PG::Error)
+    end
+  end
 
   def clean_up_trace(lines)
     lines.map { |trace| trace.try(:remove, Regexp.new(Rails.root.to_s + '/')) }
