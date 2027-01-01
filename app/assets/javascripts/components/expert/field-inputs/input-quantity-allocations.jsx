@@ -86,7 +86,7 @@
 
         return (
           <div key={'key_' + index} className='row line font-size-xs focus-hover-thin striked' data-type='inline-entry'>
-           <div className='line-col' title='Wird beim speichern entfernt'>
+           <div className='line-col' title={_jed('Removed on save')}>
               <i className='fa fa-trash'></i>
            </div>
            <div className='line-col col1of10 text-align-center'>Quantity:</div>

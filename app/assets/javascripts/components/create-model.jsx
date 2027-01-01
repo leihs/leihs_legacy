@@ -1712,7 +1712,7 @@
 
                 return (
                   <div key={'property_' + index} className='row line font-size-xs focus-hover-thin striked' data-type='inline-entry'>
-                    <div className='line-col' title='Wird beim speichern entfernt'>
+                    <div className='line-col' title={_jed('Removed on save')}>
                       <i className='fa fa-trash'></i>
                     </div>
                     <div className='line-col col1of10 text-align-left no-padding text-align-center cursor-move ui-sortable-handle' data-type='sort-handle'>
@@ -1725,7 +1725,7 @@
                       <input onChange={(e) => onChangeValue(e)} value={property.value} disabled className='small width-full' name='model[properties_attributes][][value]' type='text' />
                     </div>
                     <div className='line-col col1of10 text-align-right'>
-                      <button onClick={(e) => undo(e)} className='button small inset' data-remove='' title='Entfernen'>{_jed('undo')}</button>
+                      <button onClick={(e) => undo(e)} className='button small inset' data-remove='' title={_jed('Remove')}>{_jed('undo')}</button>
                     </div>
                   </div>
                 )
@@ -1871,7 +1871,7 @@
               if(image.delete) {
                 return (
                   <div key={'image_' + image.id} className='row line font-size-xs focus-hover-thin striked' data-type='inline-entry'>
-                    <div className='line-col col1of10' title='Wird beim speichern entfernt'>
+                    <div className='line-col col1of10' title={_jed('Removed on save')}>
                       <i className='fa fa-trash'></i>
                     </div>
                     <div className='line-col col1of10 text-align-center'>
@@ -1911,7 +1911,7 @@
                       <input type='radio' title={_jed('Cover Image')} name='is_cover' onChange={(e) => onSetCover(e)} data-image-id={image.id} checked={image.isCover} />
                     </div>
                     <div className='line-col col3of10 text-align-right'>
-                      <button onClick={(e) => onRemoveExisting(e)} className='button small inset' data-image-id={image.id} data-remove=''>Entfernen</button>
+                      <button onClick={(e) => onRemoveExisting(e)} className='button small inset' data-image-id={image.id} data-remove=''>{_jed('Remove')}</button>
                     </div>
                   </div>
                 )
@@ -2027,7 +2027,7 @@
 
                 return (
                   <div key={'attachment_' + attachment.id} className='row line font-size-xs focus-hover-thin striked' data-type='inline-entry'>
-                    <div className='line-col' title='Wird beim speichern entfernt'>
+                    <div className='line-col' title={_jed('Removed on save')}>
                       <i className='fa fa-trash'></i>
                     </div>
                     <div className='line-col col7of10 text-align-left'>
@@ -2167,7 +2167,7 @@
               return (
 
                 <div key={'accessory_' + index} className='row line font-size-xs focus-hover-thin striked' data-type='inline-entry'>
-                  <div className='line-col' title='Wird beim speichern entfernt'>
+                  <div className='line-col' title={_jed('Removed on save')}>
                     <i className='fa fa-trash'></i>
                   </div>
                   <label className='line-col col1of10 text-align-center no-padding'>
@@ -2311,7 +2311,7 @@
                 return (
                   <div key={s.group_id} className='row line font-size-xs focus-hover-thin striked' data-type='inline-entry'>
                     {red}
-                    <div className='line-col' title='Wird beim speichern entfernt'>
+                    <div className='line-col' title={_jed('Removed on save')}>
                       <i className='fa fa-trash'></i>
                     </div>
                     <div className='line-col col3of5 text-align-left' data-name='AV-Services'>
@@ -2358,7 +2358,7 @@
 
                 return (
                   <div key={s.id} className='row line font-size-xs focus-hover-thin striked' data-type='inline-entry'>
-                    <div className='line-col' title='Wird beim speichern entfernt'>
+                    <div className='line-col' title={_jed('Removed on save')}>
                       <i className='fa fa-trash'></i>
                     </div>
                     <div className='line-col col2of3 text-align-left'>

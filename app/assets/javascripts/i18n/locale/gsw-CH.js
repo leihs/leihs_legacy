@@ -4055,6 +4055,10 @@ window.i18n.locale_data = {
       "Try again": [
          null,
          "Nomal probiere"
+      ],
+      "Checked before": [
+         null,
+         "Inventur vor"
       ]
    }
 }

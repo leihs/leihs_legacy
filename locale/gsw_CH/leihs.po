@@ -3057,3 +3057,6 @@ msgstr "D Lischte het nöd chöne glade werde"
 
 msgid "Try again"
 msgstr "Nomal probiere"
+
+msgid "Checked before"
+msgstr "Inventur vor"
